@@ -16,7 +16,7 @@ group = 'com.example.swiftjavamod'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 def jextract = tasks.register('jextract', Exec) {
-    commandLine 'swift', 'build', '--disable-sandbox'
+    commandLine 'swift', 'build', '--disable-experimental-prebuilts', '--disable-sandbox'
     outputs.dir file(".build/plugins/outputs/swiftjavamod/SwiftJavaMod/destination/JExtractSwiftPlugin/src/generated/java")
 }
 
@@ -31,7 +31,7 @@ sourceSets {
     }
 }
 
-tasks.compileJava {
+tasks.build {
     dependsOn jextract
 }
 
@@ -82,4 +82,12 @@ tasks.withType(JavaCompile).configureEach {
     // Use the UTF-8 charset for Java compilation
     // This is done by default in Java 18+, but this ensures it no matter the Java or Gradle version
     options.encoding = 'UTF-8'
+}
+
+def runtimeClasspathConfig = configurations.named('runtimeClasspath')
+
+tasks.register("printRuntimeClasspath") {
+    doLast {
+        println(runtimeClasspathConfig.get().asPath)
+    }
 }

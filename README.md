@@ -280,7 +280,130 @@ SWIFT RESULT >> Hello! from Swift
 
 `Realms` 関連の認証エラーや、モデル不足の警告は今回の Swift 呼び出し確認とは別件。
 
+
 ## トラブルシュート
+
+### `swift build` が sandbox 制約で失敗する
+
+エラー例:
+
+```text
+Gradle could not start your build.
+java.net.SocketException: Operation not permitted
+```
+
+発生例:
+
+```bash
+swift build
+```
+
+原因:
+
+`swift-java` は内部で Gradle を起動して `SwiftKitCore` をビルドする。
+
+SwiftPM の plugin はデフォルトで sandbox 内で実行されるため、Gradle が使用するソケット通信やファイルロック処理が拒否される場合がある。
+
+対処:
+
+```bash
+swift build --disable-sandbox
+```
+
+Forge MOD との連携環境では、通常の `swift build` ではなく `--disable-sandbox` を付けたビルドを推奨。
+
+### Minecraft Forge クラスを wrap すると依存クラス不足で失敗する
+
+例:
+
+```text
+java.lang.NoClassDefFoundError: io/netty/buffer/ByteBuf
+```
+
+または:
+
+```text
+java.lang.NoClassDefFoundError: io/netty/util/ReferenceCounted
+```
+
+原因:
+
+`swift-java` の wrapper generator は Java Reflection を利用して型情報を解析する。
+
+Minecraft Forge のクラスは多数のライブラリに依存しており、対象クラスだけを classpath に追加しても解析時に関連クラスのロードが発生する。
+
+そのため、対象クラスが存在していても依存ライブラリが不足していると wrapper 生成に失敗する。
+
+例:
+
+```text
+Attributes
+  ↓
+Holder<Attribute>
+  ↓
+Netty
+  ↓
+ByteBuf
+  ↓
+ReferenceCounted
+```
+
+対処:
+
+不足しているクラスを含む jar を Gradle キャッシュから探し、classpath に追加する。
+
+例:
+
+```bash
+find ~/.gradle/caches -name "*.jar" -exec sh -c '
+for jar do
+  if jar tf "$jar" 2>/dev/null | grep -q "io/netty/buffer/ByteBuf.class"; then
+    echo "$jar"
+  fi
+done
+' sh {} +
+```
+
+今回確認できた追加依存:
+
+```text
+io.netty:netty-buffer:4.2.7.Final
+io.netty:netty-common:4.2.7.Final
+```
+
+### Minecraft の Attribute を Swift から参照できることを確認
+
+以下の wrapper 生成に成功。
+
+```java
+net.minecraft.world.entity.ai.attributes.Attributes
+net.minecraft.world.entity.ai.attributes.Attribute
+net.minecraft.core.Holder
+```
+
+生成例:
+
+```swift
+Attributes.javaClass.MOVEMENT_SPEED
+```
+
+型:
+
+```swift
+Holder<Attribute>
+```
+
+Attribute の API も Swift から呼び出せる。
+
+```swift
+let holder = Attributes.javaClass.MOVEMENT_SPEED
+let attribute = holder.value()
+
+print(attribute.getDescriptionId())
+print(attribute.getDefaultValue())
+```
+
+これにより Forge / Minecraft のレジストリオブジェクトを Swift 側から取得できることを確認した。
 
 ### `org.swift.swiftkit.core.*` が見つからない
 

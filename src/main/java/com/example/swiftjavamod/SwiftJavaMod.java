@@ -114,6 +114,7 @@ public final class SwiftJavaMod {
             LOGGER.info("CALLING SWIFT FROM FORGE");
             var swiftResult = SwiftBridge.hello();
             LOGGER.info("SWIFT RESULT >> {}", swiftResult);
+            LOGGER.info("ATTACK_SPEED_DEFAULT >> {}", SwiftBridge.attackSpeedDefault());
         } catch (Throwable throwable) {
             LOGGER.error("FAILED TO CALL SWIFT", throwable);
         }
@@ -142,11 +143,10 @@ public final class SwiftJavaMod {
     private static void applyAttackDamageModifier(Player player) {
         var attackDamage = player.getAttribute(Attributes.ATTACK_DAMAGE);
 
-
         final Identifier ATTACK_DAMAGE_MODIFIER_ID =
                 Identifier.fromNamespaceAndPath(MODID, "attack_damage_modifier");
 
-        final double ATTACK_DAMAGE_BONUS = 5000.0D;
+        final double ATTACK_DAMAGE_BONUS = 100.0D;
 
         if (attackDamage == null || attackDamage.hasModifier(ATTACK_DAMAGE_MODIFIER_ID)) {
             return;
@@ -157,7 +157,6 @@ public final class SwiftJavaMod {
             ATTACK_DAMAGE_BONUS,
             AttributeModifier.Operation.ADD_VALUE
         ));
-
     }
 
     private static void refreshSpeed(net.minecraft.world.entity.player.Player player) {

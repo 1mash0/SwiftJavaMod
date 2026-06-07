@@ -1,6 +1,14 @@
 // The Swift Programming Language
 // https://docs.swift.org/swift-book
+
+import MinecraftJavaAPI
+import SwiftJava
+
 public enum SwiftBridge {
+    public static func attackSpeedDefault() -> Double {
+        try! JavaClass<Attributes>().DEFAULT_ATTACK_SPEED
+    }
+
     public static func hello() -> String {
         "Hello! from Swift"
     }
