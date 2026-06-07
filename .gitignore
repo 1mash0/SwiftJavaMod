@@ -1,0 +1,47 @@
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Gradle
+.gradle/
+build/
+
+# Forge runtime
+run/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# VSCode
+.vscode/
+
+# macOS
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Minecraft worlds
+saves/
+
+# Crash reports
+crash-reports/
+
+# Temporary files
+tmp/
+out/
+
+# Xcode
+DerivedData/
+*.xcworkspace
+xcuserdata/
+*.xcuserdatad/
+*.xcuserstate
+
+# Swift debug symbols
+*.dSYM/
+
+# IntelliJ / Forge launch configs
+*.launch
