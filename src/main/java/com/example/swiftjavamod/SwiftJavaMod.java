@@ -8,7 +8,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import org.swift.swiftkit.core.SwiftArena;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
@@ -44,15 +43,6 @@ public final class SwiftJavaMod {
     public static final String MODID = "swiftjavamod";
     // Directly reference a slf4j logger
     private static final Logger LOGGER = LogUtils.getLogger();
-    // キャラクター移動速度
-    private static final int SPEED_AMPLIFIER = 1;
-    // キャラクター移動速度の更新Tick
-    private static final int SPEED_DURATION_TICKS = 40;
-    // キャラクタージャンプ力
-    private static final int JUMP_BOOST_AMPLIFIER = 1;
-    // キャラクタージャンプ力の更新Tick
-    private static final int JUMP_BOOST_DURATION_TICKS = 40;
-    private static final int EFFECT_REFRESH_THRESHOLD_TICKS = 20;
     // Create a Deferred Register to hold Blocks which will all be registered under the "examplemod" namespace
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MODID);
     // Create a Deferred Register to hold Items which will all be registered under the "examplemod" namespace
@@ -112,8 +102,6 @@ public final class SwiftJavaMod {
         // Apply movement-related effects to players during gameplay
         TickEvent.PlayerTickEvent.Post.BUS.addListener(SwiftJavaMod::onPlayerTick);
 
-        LivingHurtEvent.BUS.addListener(SwiftJavaMod::onLivingHurt);
-
         // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
@@ -149,14 +137,6 @@ public final class SwiftJavaMod {
         refreshSpeed(player);
         refreshJumpBoost(player);
         applyAttackDamageModifier(player);
-    }
-
-    private static void onLivingHurt(LivingHurtEvent event) {
-        if (!(event.getSource().getEntity() instanceof Player)) {
-            return;
-        }
-        LOGGER.info(String.valueOf(event.getAmount()));
-        event.setAmount(event.getAmount() * 100);
     }
 
     private static void applyAttackDamageModifier(Player player) {
@@ -228,3 +208,4 @@ public final class SwiftJavaMod {
         }
     }
 }
+

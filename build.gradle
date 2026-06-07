@@ -17,7 +17,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 def jextract = tasks.register('jextract', Exec) {
     commandLine 'swift', 'build', '--disable-sandbox'
-    outputs.dir file(".build/plugins/outputs/sample_mod/SwiftJavaMod/destination/JExtractSwiftPlugin/src/generated/java")
+    outputs.dir file(".build/plugins/outputs/swiftjavamod/SwiftJavaMod/destination/JExtractSwiftPlugin/src/generated/java")
 }
 
 // Include generated resources
