@@ -135,9 +135,36 @@ public final class SwiftJavaMod {
             return;
         }
 
-        refreshSpeed(player);
+        applyMovementSpeedModifier_swift(player);
         refreshJumpBoost(player);
         applyAttackDamageModifier(player);
+    }
+
+    private static void applyMovementSpeedModifier_swift(Player player) {
+        SwiftBridge.applyMovementSpeedAttribute(player);
+    }
+
+    private static void applyMovementSpeedModifier(Player player) {
+        var movementSpeed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+
+        final Identifier MOVEMENT_SPEED_MODIFIER_ID =
+                Identifier.fromNamespaceAndPath(MODID, "movement_speed_modifier");
+
+        final double MOVEMENT_SPEED_BONUS = 0.5D;
+
+        if (movementSpeed == null || movementSpeed.hasModifier(MOVEMENT_SPEED_MODIFIER_ID)) {
+            return;
+        }
+
+        movementSpeed.addOrUpdateTransientModifier(new AttributeModifier(
+            MOVEMENT_SPEED_MODIFIER_ID,
+            MOVEMENT_SPEED_BONUS,
+            AttributeModifier.Operation.ADD_VALUE
+        ));
+    }
+
+    private static void refreshJumpBoost(net.minecraft.world.entity.player.Player player) {
+        refreshRule(player, MobEffects.JUMP_BOOST);
     }
 
     private static void applyAttackDamageModifier(Player player) {
@@ -153,18 +180,10 @@ public final class SwiftJavaMod {
         }
 
         attackDamage.addOrUpdateTransientModifier(new AttributeModifier(
-            ATTACK_DAMAGE_MODIFIER_ID,
-            ATTACK_DAMAGE_BONUS,
-            AttributeModifier.Operation.ADD_VALUE
+                ATTACK_DAMAGE_MODIFIER_ID,
+                ATTACK_DAMAGE_BONUS,
+                AttributeModifier.Operation.ADD_VALUE
         ));
-    }
-
-    private static void refreshSpeed(net.minecraft.world.entity.player.Player player) {
-        refreshRule(player, MobEffects.SPEED);
-    }
-
-    private static void refreshJumpBoost(net.minecraft.world.entity.player.Player player) {
-        refreshRule(player, MobEffects.JUMP_BOOST);
     }
 
     private static void refreshRule(

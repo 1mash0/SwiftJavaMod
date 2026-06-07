@@ -12,6 +12,20 @@ public enum SwiftBridge {
     public static func hello() -> String {
         "Hello! from Swift"
     }
+    
+    public static func applyMovementSpeedAttribute(_ entity: JavaObject) {
+        let livingEntity = LivingEntity(
+            javaThis: entity.javaThis,
+            environment: entity.javaEnvironment
+        )
+        let movementSpeedAttribute = try! JavaClass<Attributes>().MOVEMENT_SPEED
+        
+        guard let movementSpeed = livingEntity.getAttribute(movementSpeedAttribute) else {
+            return
+        }
+        // 移動速度 +50%
+        movementSpeed.setBaseValue(0.5)
+    }
 
     public static func speedRule() -> PlayerEffectRule {
         PlayerEffectRule(

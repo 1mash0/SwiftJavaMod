@@ -405,6 +405,44 @@ print(attribute.getDefaultValue())
 
 これにより Forge / Minecraft のレジストリオブジェクトを Swift 側から取得できることを確認した。
 
+### Minecraft の Attribute を Swift から変更できることを確認
+
+`LivingEntity` と `AttributeInstance` の wrapper を生成し、Swift 側から Attribute を変更できることを確認した。
+
+利用した API:
+
+```swift
+let movementSpeedAttribute = try! JavaClass<Attributes>().MOVEMENT_SPEED
+
+guard let movementSpeed = livingEntity.getAttribute(movementSpeedAttribute) else {
+    return
+}
+
+movementSpeed.setBaseValue(0.5)
+```
+
+確認した呼び出し経路:
+
+```text
+Java (Forge Event)
+  ↓
+SwiftBridge.applyMovementSpeedAttribute(...)
+  ↓
+Swift
+  ↓
+LivingEntity.getAttribute(...)
+  ↓
+AttributeInstance.setBaseValue(...)
+  ↓
+Minecraft Attribute 更新
+```
+
+実際にプレイヤーへ適用したところ、移動速度の変化をゲーム内で確認できた。
+
+これにより、Swift 側から Minecraft API を呼び出し、Attribute の取得だけでなく変更も可能であることを確認した。
+
+今後は `setBaseValue` だけでなく、`AttributeModifier` を利用した加算・乗算系の変更も検証予定。
+
 ### `org.swift.swiftkit.core.*` が見つからない
 
 エラー例:
