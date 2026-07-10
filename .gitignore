@@ -45,3 +45,4 @@ xcuserdata/
 
 # IntelliJ / Forge launch configs
 *.launch
+forge-classpath.txt

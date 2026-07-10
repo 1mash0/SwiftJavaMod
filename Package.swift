@@ -38,6 +38,7 @@ let package = Package(
                 "swift-java.config"
             ],
             plugins: [
+                .plugin(name: "JavaCompilerPlugin", package: "swift-java"),
                 .plugin(name: "SwiftJavaPlugin", package: "swift-java"),
             ]
         ),
